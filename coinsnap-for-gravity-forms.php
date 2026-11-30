@@ -42,10 +42,17 @@ add_action('plugins_loaded', function () {
 });
 add_action('gform_loaded', array('CoinsnapGForm', 'load'), 5);
 
+// Gravity Forms is found by what it provides, not by the folder it is installed in.
+function coinsnapgf_gravityforms_ready(){
+    return class_exists('GFForms') && method_exists('GFForms', 'include_payment_addon_framework');
+}
+
 function coinsnapgf_dependency_check(){
-    if (!is_plugin_active('gravityforms/gravityforms.php') || !method_exists( 'GFForms', 'include_payment_addon_framework'  )) {
+    if (!coinsnapgf_gravityforms_ready()) {
         add_action('admin_notices', 'coinsnapgf_dependency_notice');
         deactivate_plugins(plugin_basename(__FILE__));
+        // Without this WordPress prints "Plugin activated." next to the notice.
+        unset($_GET['activate']);
     }
 }
     
@@ -53,7 +60,7 @@ function coinsnapgf_dependency_notice(){?>
     <div class="notice notice-error">
         <p><?php echo sprintf( 
             /* translators: 1: Gravity Forms version */
-            esc_html__( 'Bitcoin payment for Gravity Forms plugin requires Gravity Forms Pro %1$s to be installed and activated.', 'coinsnap-for-gravity-forms' ), esc_html(COINSNAPGF_MIN_VERSION));?></p>
+            esc_html__( 'Bitcoin payment for Gravity Forms was deactivated: it needs Gravity Forms %1$s or newer, installed and active. Gravity Forms is a paid plugin from gravityforms.com; install and activate it first, then activate this plugin again.', 'coinsnap-for-gravity-forms' ), esc_html(COINSNAPGF_MIN_VERSION));?></p>
     </div>
     <?php        
 }
