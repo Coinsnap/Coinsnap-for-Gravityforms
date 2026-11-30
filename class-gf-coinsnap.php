@@ -24,6 +24,8 @@ class CoinsnapGF extends GFPaymentAddOn {
     protected $_capabilities_uninstall = 'gravityforms_coinsnap_uninstall';
     protected $_enable_rg_autoupgrade = false;
     protected $_config= [];
+    // Why the API refused the last webhook registration, for the admin's connection check.
+    private $webhookRefusal = '';
     public const COINSNAP_WEBHOOK_EVENTS = ['New','Expired','Settled','Processing'];
     public const BTCPAY_WEBHOOK_EVENTS = ['InvoiceCreated','InvoiceExpired','InvoiceSettled','InvoiceProcessing'];	 
     
@@ -185,7 +187,7 @@ class CoinsnapGF extends GFPaymentAddOn {
                     }
                 }
             }
-            catch (\Exception $e) {
+            catch (\Throwable $e) {
                 $response = [
                         'result' => false,
                         'message' => __('Gravity Forms: API connection is not established', 'coinsnap-for-gravity-forms')
@@ -230,11 +232,16 @@ class CoinsnapGF extends GFPaymentAddOn {
             $webhook = $this->registerWebhook( $this->getApiUrl(), $this->getApiKey(), $this->getStoreId() );
             $response['result'] = (bool)$webhook;
             $response['message'] = $webhook ? $_message_connected.' ('.$connectionData.')' : $_message_disconnected.' (Webhook)';
+            if (!$webhook && $this->webhookRefusal !== '') {
+                $response['message'] .= ': ' . esc_html($this->webhookRefusal);
+            }
         }
-        catch (\Exception $e) {
+        catch (\Throwable $e) {
+            $reason = $this->apiReason($e);
+            $this->log_error( __METHOD__ . '(): the connection check failed (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '') . '.' );
             $response = [
                     'result' => false,
-                    'message' => __('Gravity Forms: API connection is not established', 'coinsnap-for-gravity-forms')
+                    'message' => __('Gravity Forms: API connection is not established', 'coinsnap-for-gravity-forms') . ($reason !== '' ? ': ' . esc_html($reason) : '')
             ];
         }
 
@@ -801,7 +808,9 @@ class CoinsnapGF extends GFPaymentAddOn {
                 $invoiceData = $csinvoice->getData();
             }
             catch (\Throwable $e){
-                $this->log_error( __METHOD__ . '(): the invoice could not be created (status ' . (int) $e->getCode() . ').' );
+                // The reason goes to the log only; the buyer sees nothing of it.
+                $reason = $this->apiReason($e);
+                $this->log_error( __METHOD__ . '(): the invoice could not be created (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '') . '.' );
                 return false;
             }
 
@@ -1015,7 +1024,19 @@ class CoinsnapGF extends GFPaymentAddOn {
         return false;
     }
 
+    // The API's own reason for a refusal ("Webhook URL must be a valid HTTPS URL."), as short plain text.
+    // Only the "message" field of the answer: never the request, the key or the rest of the body.
+    private function apiReason(\Throwable $e): string {
+        if (!$e instanceof \Coinsnap\Exception\RequestException) {
+            return '';
+        }
+        $body = json_decode(wp_specialchars_decode($e->getResponseBody(), ENT_QUOTES), true);
+        $message = (is_array($body) && isset($body['message']) && is_string($body['message'])) ? $body['message'] : '';
+        return substr(trim(wp_strip_all_tags($message)), 0, 200);
+    }
+
     public function registerWebhook(string $apiUrl, $apiKey, $storeId): bool {
+        $this->webhookRefusal = '';
         try {
             $whClient = new Webhook( $apiUrl, $apiKey );
             $webhook_events = ($this->get_payment_provider() === 'btcpay')? self::BTCPAY_WEBHOOK_EVENTS : self::COINSNAP_WEBHOOK_EVENTS;
@@ -1027,7 +1048,8 @@ class CoinsnapGF extends GFPaymentAddOn {
             )->getData();
         }
         catch (\Throwable $e) {
-            $this->log_error( __METHOD__ . '(): the webhook could not be registered (status ' . (int) $e->getCode() . ').' );
+            $this->webhookRefusal = $this->apiReason($e);
+            $this->log_error( __METHOD__ . '(): the webhook could not be registered (status ' . (int) $e->getCode() . ')' . ($this->webhookRefusal !== '' ? ': ' . $this->webhookRefusal : '') . '.' );
             return false;
         }
         if (empty($webhook['id']) || empty($webhook['secret'])) {
