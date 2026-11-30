@@ -238,7 +238,7 @@ class CoinsnapGF extends GFPaymentAddOn {
         }
         catch (\Throwable $e) {
             $reason = $this->apiReason($e);
-            $this->log_error( __METHOD__ . '(): the connection check failed (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '') . '.' );
+            $this->log_error( __METHOD__ . '(): the connection check failed (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '.') );
             $response = [
                     'result' => false,
                     'message' => __('Gravity Forms: API connection is not established', 'coinsnap-for-gravity-forms') . ($reason !== '' ? ': ' . esc_html($reason) : '')
@@ -810,7 +810,7 @@ class CoinsnapGF extends GFPaymentAddOn {
             catch (\Throwable $e){
                 // The reason goes to the log only; the buyer sees nothing of it.
                 $reason = $this->apiReason($e);
-                $this->log_error( __METHOD__ . '(): the invoice could not be created (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '') . '.' );
+                $this->log_error( __METHOD__ . '(): the invoice could not be created (status ' . (int) $e->getCode() . ')' . ($reason !== '' ? ': ' . $reason : '.') );
                 return false;
             }
 
@@ -1049,7 +1049,7 @@ class CoinsnapGF extends GFPaymentAddOn {
         }
         catch (\Throwable $e) {
             $this->webhookRefusal = $this->apiReason($e);
-            $this->log_error( __METHOD__ . '(): the webhook could not be registered (status ' . (int) $e->getCode() . ')' . ($this->webhookRefusal !== '' ? ': ' . $this->webhookRefusal : '') . '.' );
+            $this->log_error( __METHOD__ . '(): the webhook could not be registered (status ' . (int) $e->getCode() . ')' . ($this->webhookRefusal !== '' ? ': ' . $this->webhookRefusal : '.') );
             return false;
         }
         if (empty($webhook['id']) || empty($webhook['secret'])) {
