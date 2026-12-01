@@ -32,7 +32,7 @@ Coinsnap is **Bitcoin payment software for merchants** and a brand of **Onlinesh
 
 ## Current public release
 
-The current WordPress.org release is **1.3.6**.
+The current WordPress.org release is **1.3.7**.
 
 WordPress.org currently lists:
 
@@ -40,8 +40,6 @@ WordPress.org currently lists:
 - PHP **7.4 or newer**
 - Tested up to **WordPress 7.0.6**
 - Gravity Forms compatibility tested up to **2.10.2**
-
-> **Developer note:** the current GitHub `main` branch still identifies the plugin as version **1.3.5**. The repository code metadata and the public WordPress.org release should be synchronized separately.
 
 ## Typical use cases
 
@@ -206,6 +204,22 @@ Depending on the merchant setup and supported partner integrations, Bitcoin paym
 Coinsnap charges a 1% transaction fee.
 
 ## Changelog
+
+### 1.3.7 — 2026-12-01
+- An entry is now marked as paid only after Coinsnap or BTCPay Server confirms the invoice the add-on created for that entry, with the expected amount and currency, and only once.
+- Webhooks are accepted only with a valid, time-limited signature.
+- BTCPay Server setup wizard: the connection can be completed only by the administrator who started it, only the four permissions the add-on needs are requested, and only an API key limited to one store is accepted. A pasted BTCPay API key is checked before it is saved.
+- API keys are no longer displayed in the settings (only the last four characters as a hint). Leave the field empty to keep the saved key.
+- The connection check is available only to administrators.
+- Admin notices are stored in a safer format.
+- Fixed: the Coinsnap amount check ran on every Gravity Forms form, so forms without a Total field could not be submitted. It now runs only on forms with a Coinsnap feed.
+- Fixed: BTCPay Server payments failed on PHP 7.4.
+- Fixed: the add-on deactivated itself when Gravity Forms was installed in a folder other than "gravityforms". The notice shown when Gravity Forms is missing is clearer.
+- Fixed: on a new Coinsnap store without webhooks the connection check showed "API connection is not established" and the webhook was never connected, so paid entries were not marked as paid.
+- The connection check now shows why the payment server refused a webhook, and the reasons for refused webhooks and invoices are written to the Gravity Forms log.
+- Coinsnap payments no longer depend on the CoinGecko exchange rate service.
+- Invoices now carry the entry ID, the entry link, the form, products, shipping, discount, the buyer's contact details and address and the other submitted fields, so a payment can be matched to its entry in Coinsnap or BTCPay Server. Uploaded files, passwords, card, captcha, hidden and admin-only fields are never sent.
+- After updating: if you connected BTCPay Server with the setup wizard, check the BTCPay store ID in the settings. Payments started before the update are accepted for 24 hours.
 
 ### 1.3.6 — 2026-05-24
 - Compatibility with Gravity Forms 2.10.2 tested.
