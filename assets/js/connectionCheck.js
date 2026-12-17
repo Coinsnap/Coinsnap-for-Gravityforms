@@ -14,7 +14,7 @@ jQuery(function ($) {
     
     let ajaxurl = coinsnapgf_ajax['ajax_url'];
     let data = {
-	action: 'coinsnap_connection_handler',
+	action: 'coinsnapgf_connection_handler',
         _wpnonce: coinsnapgf_ajax['nonce']
     };
 

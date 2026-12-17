@@ -39,7 +39,7 @@ class CoinsnapGF extends GFPaymentAddOn {
         
         if (is_admin()) {
             add_action( 'admin_enqueue_scripts', [ $this, 'connectionCheckScript' ] );
-            add_action( 'wp_ajax_coinsnap_connection_handler', [$this, 'coinsnapConnectionHandler'] );
+            add_action( 'wp_ajax_coinsnapgf_connection_handler', [$this, 'coinsnapConnectionHandler'] );
             add_action( 'wp_ajax_btcpay_server_apiurl_handler', [$this, 'btcpayApiUrlHandler']);
             add_action( 'admin_notices', [$this, 'showNotices'] );
         }
