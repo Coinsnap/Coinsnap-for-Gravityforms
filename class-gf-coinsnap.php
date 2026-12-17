@@ -39,7 +39,7 @@ class CoinsnapGF extends GFPaymentAddOn {
         
         if (is_admin()) {
             add_action( 'admin_enqueue_scripts', [ $this, 'connectionCheckScript' ] );
-            add_action( 'wp_ajax_coinsnap_connection_handler', [$this, 'coinsnapConnectionHandler'] );
+            add_action( 'wp_ajax_coinsnapgf_connection_handler', [$this, 'coinsnapConnectionHandler'] );
             add_action( 'wp_ajax_btcpay_server_apiurl_handler', [$this, 'btcpayApiUrlHandler']);
             add_action( 'admin_notices', [$this, 'showNotices'] );
         }
@@ -753,6 +753,7 @@ class CoinsnapGF extends GFPaymentAddOn {
                 'order_url' => admin_url('admin.php?page=gf_entries&view=entry&id=' . (int) rgar($form, 'id') . '&lid=' . (int) $invoice_no),
                 'page_url' => (string) rgar($entry, 'source_url'),
                 'version' => COINSNAPGF_VERSION,
+                'wp_version' => get_bloginfo('version'),
                 'language' => function_exists('determine_locale') ? determine_locale() : get_locale(),
                 'name' => $buyerName,
                 'email' => $buyerEmail,
