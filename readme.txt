@@ -4,7 +4,7 @@ Tags: bitcoin, lightning, gravity forms, payments, btcpay
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 License: GPL2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -196,6 +196,11 @@ Coinsnap charges a 1% transaction fee.
 10. Successful payment and Gravity Forms entry
 
 == Changelog ==
+
+= 1.3.8 :: 2026-12-17 =
+* Fix: With several Coinsnap plugins active on one site, the connection check in the settings could fail.
+* Update: Invoices carry the plugin name and the WordPress version, so payments are easier to match in Coinsnap or BTCPay Server.
+* Fix: Issues reported by the WordPress Plugin Check are resolved.
 
 = 1.3.7 :: 2026-12-01 =
 * An entry is now marked as paid only after Coinsnap or BTCPay Server confirms the invoice the add-on created for that entry, with the expected amount and currency, and only once.
