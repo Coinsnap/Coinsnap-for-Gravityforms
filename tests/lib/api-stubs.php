@@ -21,6 +21,8 @@ $GLOBALS['t_invoice'] = null;    // [status, body] overrides the answer to the c
 $GLOBALS['t_posts'] = 0;
 $GLOBALS['t_log'] = [];          // what the add-on wrote to the Gravity Forms log
 $GLOBALS['t_gform_meta'] = [];
+// The library reads the host with wp_parse_url() (Plugin Check asks for it instead of parse_url()).
+if (!function_exists('wp_parse_url')) { function wp_parse_url($url, $component = -1) { return parse_url($url, $component); } }
 function add_action(...$a) {}
 function is_admin() { return true; }
 function __($s, $d = null) { return $s; }
