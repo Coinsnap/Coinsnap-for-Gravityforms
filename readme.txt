@@ -2,7 +2,7 @@
 Contributors: coinsnap
 Tags: bitcoin, lightning, gravity forms, payments, btcpay
 Requires at least: 5.2
-Tested up to: 7.0.6
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.7
 License: GPL2

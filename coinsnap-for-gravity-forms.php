@@ -9,7 +9,6 @@
  * Text Domain:     coinsnap-for-gravity-forms
  * Domain Path:     /languages
  * Requires PHP:    7.4
- * Tested up to:    6.9
  * Requires at least: 5.2
  * GF requires at least: 1.9.3
  * GF tested up to: 2.9.31
