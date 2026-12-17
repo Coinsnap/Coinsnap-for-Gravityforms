@@ -753,6 +753,7 @@ class CoinsnapGF extends GFPaymentAddOn {
                 'order_url' => admin_url('admin.php?page=gf_entries&view=entry&id=' . (int) rgar($form, 'id') . '&lid=' . (int) $invoice_no),
                 'page_url' => (string) rgar($entry, 'source_url'),
                 'version' => COINSNAPGF_VERSION,
+                'wp_version' => get_bloginfo('version'),
                 'language' => function_exists('determine_locale') ? determine_locale() : get_locale(),
                 'name' => $buyerName,
                 'email' => $buyerEmail,
